@@ -1,0 +1,155 @@
+import emailjs from "@emailjs/browser";
+import { CheckCircle2, Loader2, Pencil } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { AddressFields } from "@/components/AddressFields";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { formatPrice, loadAddress, saveAddress, type Address, type Product } from "@/lib/shop";
+
+const EMAILJS = {
+  serviceId: "service_lu44ttf",
+  templateId: "template_g8jkjtk",
+  publicKey: "Ef3SlPCrEdynZWobo",
+};
+
+const empty: Address = { nome: "", telefone: "", cep: "", endereco: "" };
+
+export function CheckoutDialog({
+  product,
+  open,
+  onOpenChange,
+}: {
+  product: Product;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [address, setAddress] = useState<Address>(empty);
+  const [editing, setEditing] = useState(true);
+  const [remember, setRemember] = useState(true);
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const stored = loadAddress();
+    if (stored) {
+      setAddress(stored);
+      setEditing(false);
+    } else {
+      setAddress(empty);
+      setEditing(true);
+    }
+  }, [open]);
+
+  async function confirm(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!address.nome || !address.telefone || !address.cep || !address.endereco) {
+      toast.error("Preencha todos os dados de entrega.");
+      return;
+    }
+    setSending(true);
+    try {
+      await emailjs.send(
+        EMAILJS.serviceId,
+        EMAILJS.templateId,
+        {
+          from_name: address.nome,
+          telefone: address.telefone,
+          endereco: address.endereco,
+          cep: address.cep,
+          produto: product.name,
+          preco: formatPrice(product.price),
+        },
+        { publicKey: EMAILJS.publicKey },
+      );
+
+      await supabase.from("orders").insert({
+        customer_name: address.nome,
+        phone: address.telefone,
+        address: address.endereco,
+        cep: address.cep,
+        product_id: product.id,
+        product_name: product.name,
+        product_price: product.price,
+      });
+
+      if (remember) saveAddress(address);
+
+      toast.success("Endereço confirmado! Abrindo o pagamento...");
+      onOpenChange(false);
+
+      if (product.payment_link) {
+        window.open(product.payment_link, "_blank", "noopener,noreferrer");
+      } else {
+        toast.error("Este produto ainda não tem link de pagamento. Fale com a loja.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Não conseguimos enviar seus dados. Tente novamente.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-display">Dados de entrega</DialogTitle>
+          <DialogDescription>
+            Confirme para onde enviamos <strong>{product.name}</strong>.
+          </DialogDescription>
+        </DialogHeader>
+
+        {editing ? (
+          <form onSubmit={confirm} className="grid gap-4">
+            <AddressFields value={address} onChange={setAddress} />
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="size-4 accent-[var(--brand)]"
+              />
+              Salvar meu endereço para as próximas compras
+            </label>
+            <Button type="submit" size="lg" disabled={sending}>
+              {sending ? <Loader2 className="size-4 animate-spin" /> : null}
+              Confirmar e ir para o pagamento
+            </Button>
+          </form>
+        ) : (
+          <div className="grid gap-4">
+            <div className="rounded-lg border bg-muted/50 p-4 text-sm">
+              <p className="flex items-center gap-2 font-medium text-foreground">
+                <CheckCircle2 className="size-4 text-brand" /> Entregar neste endereço
+              </p>
+              <p className="mt-2">{address.nome}</p>
+              <p className="text-muted-foreground">{address.endereco}</p>
+              <p className="text-muted-foreground">
+                CEP {address.cep} · {address.telefone}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button onClick={() => confirm()} size="lg" className="flex-1" disabled={sending}>
+                {sending ? <Loader2 className="size-4 animate-spin" /> : null}
+                Confirmar e pagar
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => setEditing(true)}>
+                <Pencil className="size-4" /> Mudar endereço
+              </Button>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
