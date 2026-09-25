@@ -14,7 +14,112 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          address: string
+          cep: string
+          created_at: string
+          customer_name: string
+          id: string
+          phone: string
+          product_id: string | null
+          product_name: string
+          product_price: number
+        }
+        Insert: {
+          address: string
+          cep: string
+          created_at?: string
+          customer_name: string
+          id?: string
+          phone: string
+          product_id?: string | null
+          product_name?: string
+          product_price?: number
+        }
+        Update: {
+          address?: string
+          cep?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          phone?: string
+          product_id?: string | null
+          product_name?: string
+          product_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          description: string
+          id: string
+          images: string[]
+          name: string
+          payment_link: string
+          price: number
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          name: string
+          payment_link?: string
+          price?: number
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          name?: string
+          payment_link?: string
+          price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
