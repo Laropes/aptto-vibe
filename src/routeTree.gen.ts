@@ -10,7 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BuscaRouteImport } from './routes/busca'
+import { Route as EnderecoRouteImport } from './routes/endereco'
+import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as TermosDeServicoRouteImport } from './routes/termos-de-servico'
+import { Route as TrocasEDevolucoesRouteImport } from './routes/trocas-e-devolucoes'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as ApiPublicImgSplatRouteImport } from './routes/api/public/img/$'
@@ -20,9 +25,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BuscaRoute = BuscaRouteImport.update({
   id: '/busca',
   path: '/busca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnderecoRoute = EnderecoRouteImport.update({
+  id: '/endereco',
+  path: '/endereco',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
+  id: '/politica-de-privacidade',
+  path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosDeServicoRoute = TermosDeServicoRouteImport.update({
+  id: '/termos-de-servico',
+  path: '/termos-de-servico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrocasEDevolucoesRoute = TrocasEDevolucoesRouteImport.update({
+  id: '/trocas-e-devolucoes',
+  path: '/trocas-e-devolucoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriaSlugRoute = CategoriaSlugRouteImport.update({
@@ -43,14 +73,24 @@ const ApiPublicImgSplatRoute = ApiPublicImgSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
+  '/endereco': typeof EnderecoRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/termos-de-servico': typeof TermosDeServicoRoute
+  '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
+  '/endereco': typeof EnderecoRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/termos-de-servico': typeof TermosDeServicoRoute
+  '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
@@ -58,7 +98,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
+  '/endereco': typeof EnderecoRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/termos-de-servico': typeof TermosDeServicoRoute
+  '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
@@ -66,13 +111,37 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/busca' | '/categoria/$slug' | '/produto/$id' | '/api/public/img/$'
+    | '/'
+    | '/admin'
+    | '/busca'
+    | '/endereco'
+    | '/politica-de-privacidade'
+    | '/termos-de-servico'
+    | '/trocas-e-devolucoes'
+    | '/categoria/$slug'
+    | '/produto/$id'
+    | '/api/public/img/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/busca' | '/categoria/$slug' | '/produto/$id' | '/api/public/img/$'
+  to:
+    | '/'
+    | '/admin'
+    | '/busca'
+    | '/endereco'
+    | '/politica-de-privacidade'
+    | '/termos-de-servico'
+    | '/trocas-e-devolucoes'
+    | '/categoria/$slug'
+    | '/produto/$id'
+    | '/api/public/img/$'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/busca'
+    | '/endereco'
+    | '/politica-de-privacidade'
+    | '/termos-de-servico'
+    | '/trocas-e-devolucoes'
     | '/categoria/$slug'
     | '/produto/$id'
     | '/api/public/img/$'
@@ -80,7 +149,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   BuscaRoute: typeof BuscaRoute
+  EnderecoRoute: typeof EnderecoRoute
+  PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  TermosDeServicoRoute: typeof TermosDeServicoRoute
+  TrocasEDevolucoesRoute: typeof TrocasEDevolucoesRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
   ApiPublicImgSplatRoute: typeof ApiPublicImgSplatRoute
@@ -95,11 +169,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/busca': {
       id: '/busca'
       path: '/busca'
       fullPath: '/busca'
       preLoaderRoute: typeof BuscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/endereco': {
+      id: '/endereco'
+      path: '/endereco'
+      fullPath: '/endereco'
+      preLoaderRoute: typeof EnderecoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-de-privacidade': {
+      id: '/politica-de-privacidade'
+      path: '/politica-de-privacidade'
+      fullPath: '/politica-de-privacidade'
+      preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos-de-servico': {
+      id: '/termos-de-servico'
+      path: '/termos-de-servico'
+      fullPath: '/termos-de-servico'
+      preLoaderRoute: typeof TermosDeServicoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trocas-e-devolucoes': {
+      id: '/trocas-e-devolucoes'
+      path: '/trocas-e-devolucoes'
+      fullPath: '/trocas-e-devolucoes'
+      preLoaderRoute: typeof TrocasEDevolucoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categoria/$slug': {
@@ -128,7 +237,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   BuscaRoute: BuscaRoute,
+  EnderecoRoute: EnderecoRoute,
+  PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  TermosDeServicoRoute: TermosDeServicoRoute,
+  TrocasEDevolucoesRoute: TrocasEDevolucoesRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   ProdutoIdRoute: ProdutoIdRoute,
   ApiPublicImgSplatRoute: ApiPublicImgSplatRoute,
