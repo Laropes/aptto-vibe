@@ -61,6 +61,8 @@ export function imageUrl(path: string) {
   return `/api/public/img/${path}`;
 }
 
+export const SHIPPING_FEE = 17.9;
+
 export function formatPrice(value: number) {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
