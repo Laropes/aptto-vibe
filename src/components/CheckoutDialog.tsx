@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPrice, loadAddress, saveAddress, type Address, type Product } from "@/lib/shop";
+import { formatAddress, formatPrice, loadAddress, saveAddress, type Address, type Product } from "@/lib/shop";
 
 const EMAILJS = {
   serviceId: "service_lu44ttf",
@@ -21,7 +21,16 @@ const EMAILJS = {
   publicKey: "Ef3SlPCrEdynZWobo",
 };
 
-const empty: Address = { nome: "", telefone: "", cep: "", endereco: "" };
+const empty: Address = {
+  nome: "",
+  telefone: "",
+  cep: "",
+  rua: "",
+  numero: "",
+  complemento: "",
+  bairro: "",
+  cidade: "",
+};
 
 export function CheckoutDialog({
   product,
@@ -51,11 +60,12 @@ export function CheckoutDialog({
 
   async function confirm(e?: React.FormEvent) {
     e?.preventDefault();
-    if (!address.nome || !address.telefone || !address.cep || !address.endereco) {
+    if (!address.nome || !address.telefone || !address.cep || !address.rua || !address.numero || !address.bairro || !address.cidade) {
       toast.error("Preencha todos os dados de entrega.");
       return;
     }
     setSending(true);
+    const enderecoCompleto = formatAddress(address);
     try {
       await emailjs.send(
         EMAILJS.serviceId,
@@ -63,8 +73,8 @@ export function CheckoutDialog({
         {
           from_name: address.nome,
           telefone: address.telefone,
-          endereco: address.endereco,
-          cep: address.cep,
+          endereco: enderecoCompleto,
+          cep: `CEP: ${address.cep}`,
           produto: product.name,
           preco: formatPrice(product.price),
         },
@@ -74,7 +84,7 @@ export function CheckoutDialog({
       await supabase.from("orders").insert({
         customer_name: address.nome,
         phone: address.telefone,
-        address: address.endereco,
+        address: enderecoCompleto,
         cep: address.cep,
         product_id: product.id,
         product_name: product.name,
@@ -133,7 +143,7 @@ export function CheckoutDialog({
                 <CheckCircle2 className="size-4 text-brand" /> Entregar neste endereço
               </p>
               <p className="mt-2">{address.nome}</p>
-              <p className="text-muted-foreground">{address.endereco}</p>
+              <p className="text-muted-foreground">{formatAddress(address)}</p>
               <p className="text-muted-foreground">
                 CEP {address.cep} · {address.telefone}
               </p>
