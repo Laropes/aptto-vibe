@@ -44,15 +44,62 @@ export function AddressFields({
         </div>
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="endereco">Endereço completo</Label>
+        <Label htmlFor="rua">Rua / Avenida</Label>
         <Input
-          id="endereco"
-          value={value.endereco}
-          onChange={(e) => set("endereco", e.target.value)}
-          placeholder="Rua, número, complemento, bairro, cidade/UF"
+          id="rua"
+          value={value.rua}
+          onChange={(e) => set("rua", e.target.value)}
+          placeholder="Rua das Flores"
           required
-          maxLength={300}
+          maxLength={150}
         />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="numero">Número</Label>
+          <Input
+            id="numero"
+            value={value.numero}
+            onChange={(e) => set("numero", e.target.value)}
+            placeholder="123"
+            required
+            maxLength={20}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="complemento">Complemento (opcional)</Label>
+          <Input
+            id="complemento"
+            value={value.complemento}
+            onChange={(e) => set("complemento", e.target.value)}
+            placeholder="Apto 42, bloco B..."
+            maxLength={80}
+          />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="bairro">Bairro</Label>
+          <Input
+            id="bairro"
+            value={value.bairro}
+            onChange={(e) => set("bairro", e.target.value)}
+            placeholder="Centro"
+            required
+            maxLength={80}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="cidade">Cidade / UF</Label>
+          <Input
+            id="cidade"
+            value={value.cidade}
+            onChange={(e) => set("cidade", e.target.value)}
+            placeholder="São Paulo / SP"
+            required
+            maxLength={80}
+          />
+        </div>
       </div>
     </div>
   );
