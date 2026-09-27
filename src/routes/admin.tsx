@@ -174,15 +174,15 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const price = Number(form.price.replace(/\./g, "").replace(",", "."));
-    if (!form.name.trim()) return toast.error("Informe o nome");
-    if (!Number.isFinite(price) || price <= 0) return toast.error("Preço inválido");
-    if (!form.images.length) return toast.error("Adicione ao menos uma foto");
+    if (!form.name.trim()) { toast.error("Informe o nome"); return; }
+    if (!Number.isFinite(price) || price <= 0) { toast.error("Preço inválido"); return; }
+    if (!form.images.length) { toast.error("Adicione ao menos uma foto"); return; }
     setSaving(true);
     try {
       await save({
         data: {
           password,
-          id: form.id,
+          ...(form.id ? { id: form.id } : {}),
           name: form.name.trim(),
           description: form.description.trim(),
           price,
