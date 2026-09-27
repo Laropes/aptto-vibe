@@ -9,8 +9,7 @@ function check(password: string) {
 export const verifyAdmin = createServerFn({ method: "POST" })
   .inputValidator((data: { password: string }) => data)
   .handler(async ({ data }) => {
-    check(data.password);
-    return { ok: true as const };
+    return { ok: data.password === ADMIN_PASSWORD };
   });
 
 export const uploadProductImage = createServerFn({ method: "POST" })

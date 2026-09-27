@@ -19,7 +19,16 @@ export const Route = createFileRoute("/endereco")({
   component: EnderecoPage,
 });
 
-const empty: Address = { nome: "", telefone: "", cep: "", endereco: "" };
+const empty: Address = {
+  nome: "",
+  telefone: "",
+  cep: "",
+  rua: "",
+  numero: "",
+  complemento: "",
+  bairro: "",
+  cidade: "",
+};
 
 function EnderecoPage() {
   const [value, setValue] = useState<Address>(empty);

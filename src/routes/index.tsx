@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
 
-import logo from "@/assets/appto-logo.png.asset.json";
+import logo from "@/assets/appto-logo-v2.png.asset.json";
 import { ProductCard } from "@/components/ProductCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCategories, fetchProducts } from "@/lib/shop";
@@ -39,19 +39,19 @@ function Home() {
 
   return (
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-5 sm:py-6">
-      <section className="brand-gradient overflow-hidden rounded-2xl px-6 py-8 text-header-foreground shadow-float sm:px-10 sm:py-12">
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+      <section className="brand-gradient overflow-hidden rounded-2xl px-6 py-6 text-header-foreground shadow-float sm:px-10 sm:py-8">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <div className="max-w-xl text-center sm:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
               <Sparkles className="size-3.5" /> Sua loja online
             </span>
-            <h1 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-5xl">
+            <h1 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">
               Tudo o que você precisa, em um só lugar
             </h1>
-            <p className="mt-3 text-sm text-white/80 sm:text-base">
-              Compra segura, entrega rápida e diversos pagamentos. Bem-vindo à Appto.
+            <p className="mt-2 text-sm text-white/80 sm:text-base">
+              Compra segura, entrega rápida e diversos pagamentos.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
+            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
               {categories.slice(0, 4).map((c) => (
                 <Link
                   key={c.id}
@@ -64,7 +64,7 @@ function Home() {
               ))}
             </div>
           </div>
-          <img src={logo.url} alt="Appto" className="w-40 drop-shadow-xl sm:w-56" />
+          <img src={logo.url} alt="Appto" className="w-44 rounded-2xl drop-shadow-xl sm:w-64" />
         </div>
       </section>
 
@@ -82,28 +82,7 @@ function Home() {
         ))}
       </section>
 
-      <section className="mt-8">
-        <div className="mb-3 flex items-end justify-between">
-          <h2 className="font-display text-xl font-bold sm:text-2xl">Categorias da loja</h2>
-        </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              to="/categoria/$slug"
-              params={{ slug: c.slug }}
-              className="card-surface flex min-w-36 flex-col items-center gap-2 px-4 py-4 text-center transition-transform hover:-translate-y-1"
-            >
-              <span className="rounded-full bg-brand/15 px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand">
-                {c.name.slice(0, 2)}
-              </span>
-              <span className="text-sm font-medium">{c.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-8">
+      <section className="mt-6">
         <h2 className="mb-3 font-display text-xl font-bold sm:text-2xl">Ofertas da Appto</h2>
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -125,6 +104,25 @@ function Home() {
             </p>
           </div>
         )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 font-display text-xl font-bold sm:text-2xl">Categorias da loja</h2>
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              to="/categoria/$slug"
+              params={{ slug: c.slug }}
+              className="card-surface flex min-w-36 flex-col items-center gap-2 px-4 py-4 text-center transition-transform hover:-translate-y-1"
+            >
+              <span className="rounded-full bg-brand/15 px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand">
+                {c.name.slice(0, 2)}
+              </span>
+              <span className="text-sm font-medium">{c.name}</span>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );
