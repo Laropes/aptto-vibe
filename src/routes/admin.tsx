@@ -79,11 +79,15 @@ function AdminPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await verify({ data: { password: input } });
+      const { ok } = await verify({ data: { password: input } });
+      if (!ok) {
+        toast.error("Senha incorreta");
+        return;
+      }
       sessionStorage.setItem(PW_KEY, input);
       setPassword(input);
     } catch {
-      toast.error("Senha incorreta");
+      toast.error("Não foi possível verificar. Tente novamente.");
     } finally {
       setLoading(false);
     }
