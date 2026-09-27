@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { formatAddress, formatPrice, loadAddress, saveAddress, type Address, type Product } from "@/lib/shop";
+import { formatAddress, formatPrice, loadAddress, saveAddress, SHIPPING_FEE, type Address, type Product } from "@/lib/shop";
 
 const EMAILJS = {
   serviceId: "service_lu44ttf",
