@@ -82,28 +82,7 @@ function Home() {
         ))}
       </section>
 
-      <section className="mt-8">
-        <div className="mb-3 flex items-end justify-between">
-          <h2 className="font-display text-xl font-bold sm:text-2xl">Categorias da loja</h2>
-        </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              to="/categoria/$slug"
-              params={{ slug: c.slug }}
-              className="card-surface flex min-w-36 flex-col items-center gap-2 px-4 py-4 text-center transition-transform hover:-translate-y-1"
-            >
-              <span className="rounded-full bg-brand/15 px-3 py-2 text-xs font-bold uppercase tracking-wide text-brand">
-                {c.name.slice(0, 2)}
-              </span>
-              <span className="text-sm font-medium">{c.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-8">
+      <section className="mt-6">
         <h2 className="mb-3 font-display text-xl font-bold sm:text-2xl">Ofertas da Appto</h2>
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

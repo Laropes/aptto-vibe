@@ -35,7 +35,13 @@ export function loadAddress(): Address | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(ADDRESS_KEY);
-    return raw ? (JSON.parse(raw) as Address) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Address & { endereco?: string };
+    // Migra endereços antigos (campo único "endereco") para o formato novo
+    if (parsed.endereco && !parsed.rua) {
+      return { ...parsed, rua: parsed.endereco, numero: "", complemento: "", bairro: "", cidade: "" };
+    }
+    return parsed;
   } catch {
     return null;
   }
