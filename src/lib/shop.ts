@@ -17,8 +17,17 @@ export type Address = {
   nome: string;
   telefone: string;
   cep: string;
-  endereco: string;
+  rua: string;
+  numero: string;
+  complemento: string;
+  bairro: string;
+  cidade: string;
 };
+
+export function formatAddress(a: Address) {
+  const comp = a.complemento ? `, ${a.complemento}` : "";
+  return `${a.rua}, ${a.numero}${comp} - ${a.bairro}, ${a.cidade}`;
+}
 
 export const ADDRESS_KEY = "appto-endereco";
 

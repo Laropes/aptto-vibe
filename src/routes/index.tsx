@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
 
-import logo from "@/assets/appto-logo.png.asset.json";
+import logo from "@/assets/appto-logo-v2.png.asset.json";
 import { ProductCard } from "@/components/ProductCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCategories, fetchProducts } from "@/lib/shop";

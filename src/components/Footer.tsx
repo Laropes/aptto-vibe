@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CreditCard, Mail, MapPin, ShieldCheck, Truck } from "lucide-react";
 
-import logo from "@/assets/appto-logo.png.asset.json";
+import logo from "@/assets/appto-logo-v2.png.asset.json";
 
 export const STORE = {
   razaoSocial: "Laropes",
