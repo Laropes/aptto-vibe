@@ -110,7 +110,7 @@ export function Header() {
           <Link to="/" className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
             Início
           </Link>
-          <Link to="/busca" className="rounded-full px-3 py-1.5 hover:bg-muted">
+          <Link to="/busca" search={{ q: "" }} className="rounded-full px-3 py-1.5 hover:bg-muted">
             Produtos
           </Link>
           {categories.map((c) => (
