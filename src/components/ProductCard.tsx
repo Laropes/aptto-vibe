@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-auto font-display text-lg font-semibold text-price">
           {formatPrice(product.price)}
         </p>
-        <p className="text-xs font-medium text-brand">Frete combinado no checkout</p>
+        <p className="text-xs font-medium text-brand">Frete fixo R$ 17,90</p>
       </div>
     </Link>
   );
