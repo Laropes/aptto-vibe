@@ -12,30 +12,30 @@ export const STORE = {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t bg-surface">
+    <footer className="mt-16 bg-header text-header-foreground">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <img src={logo.url} alt="Appto" className="h-16 w-auto" />
-          <p className="mt-3 text-sm text-muted-foreground">
+          <img src={logo.url} alt="Appto" className="h-16 w-auto rounded-lg bg-surface p-1.5" />
+          <p className="mt-3 text-sm text-white/70">
             Tudo o que você precisa, em um só lugar.
           </p>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Institucional</h3>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <h3 className="text-sm font-semibold uppercase tracking-wide">Institucional</h3>
+          <ul className="mt-3 space-y-2 text-sm text-white/70">
             <li>
-              <Link to="/politica-de-privacidade" className="hover:text-foreground">
+              <Link to="/politica-de-privacidade" className="hover:text-white">
                 Política de Privacidade
               </Link>
             </li>
             <li>
-              <Link to="/termos-de-servico" className="hover:text-foreground">
+              <Link to="/termos-de-servico" className="hover:text-white">
                 Termos de Serviço
               </Link>
             </li>
             <li>
-              <Link to="/trocas-e-devolucoes" className="hover:text-foreground">
+              <Link to="/trocas-e-devolucoes" className="hover:text-white">
                 Política de Trocas e Devoluções
               </Link>
             </li>
@@ -43,11 +43,11 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Atendimento</h3>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <h3 className="text-sm font-semibold uppercase tracking-wide">Entre em contato</h3>
+          <ul className="mt-3 space-y-2 text-sm text-white/70">
             <li className="flex items-start gap-2">
               <Mail className="mt-0.5 size-4 shrink-0" />
-              <a href={`mailto:${STORE.email}`} className="hover:text-foreground">
+              <a href={`mailto:${STORE.email}`} className="hover:text-white">
                 {STORE.email}
               </a>
             </li>
@@ -59,8 +59,8 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Compre com segurança</h3>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <h3 className="text-sm font-semibold uppercase tracking-wide">Compre com segurança</h3>
+          <ul className="mt-3 space-y-2 text-sm text-white/70">
             <li className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-brand" /> Compra segura
             </li>
@@ -74,8 +74,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t px-5 py-6">
-        <div className="mx-auto max-w-7xl space-y-1 text-xs leading-relaxed text-muted-foreground">
+      <div className="border-t border-white/10 px-5 py-6">
+        <div className="mx-auto max-w-7xl space-y-1 text-xs leading-relaxed text-white/60">
           <p>
             {STORE.razaoSocial} — CNPJ {STORE.cnpj}
           </p>
