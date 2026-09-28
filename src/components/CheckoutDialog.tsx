@@ -122,6 +122,20 @@ export function CheckoutDialog({
         {editing ? (
           <form onSubmit={confirm} className="grid gap-4">
             <AddressFields value={address} onChange={setAddress} />
+            <div className="card-surface rounded-lg border p-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Produto</span>
+                <span>{formatPrice(product.price)}</span>
+              </div>
+              <div className="mt-1 flex justify-between">
+                <span className="text-muted-foreground">Frete fixo</span>
+                <span>{formatPrice(SHIPPING_FEE)}</span>
+              </div>
+              <div className="mt-2 flex justify-between border-t pt-2 font-display text-base font-bold">
+                <span>Total</span>
+                <span className="text-price">{formatPrice(product.price + SHIPPING_FEE)}</span>
+              </div>
+            </div>
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <input
                 type="checkbox"
