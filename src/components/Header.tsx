@@ -20,8 +20,8 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 brand-gradient text-header-foreground shadow-float">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2.5 sm:gap-5 sm:px-5 sm:py-3">
+    <header className="sticky top-0 z-40 bg-header text-header-foreground shadow-float">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-3 sm:gap-5 sm:px-5 sm:py-4">
         <Sheet>
           <SheetTrigger
             className="rounded-md p-2 transition-colors hover:bg-white/10 lg:hidden"
@@ -62,17 +62,17 @@ export function Header() {
         </Link>
 
         <form onSubmit={submit} className="flex flex-1 items-center">
-          <div className="flex w-full items-center rounded-full bg-surface pl-4 pr-1 shadow-card">
+          <div className="flex w-full items-center rounded-lg bg-surface pl-4 pr-1 shadow-card">
             <input
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              placeholder="Buscar produtos na Appto..."
+              placeholder="O que você está buscando?"
               className="w-full bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <button
               type="submit"
               aria-label="Buscar"
-              className="rounded-full bg-brand p-2 text-brand-foreground transition-opacity hover:opacity-90"
+              className="rounded-md bg-brand p-2 text-brand-foreground transition-opacity hover:opacity-90"
             >
               <Search className="size-4" />
             </button>
@@ -105,17 +105,20 @@ export function Header() {
         </div>
       </div>
 
-      <nav className="hidden border-t border-white/10 lg:block">
+      <nav className="hidden border-t border-border bg-card text-foreground lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-5 py-1.5 text-sm">
-          <Link to="/" className="rounded-full px-3 py-1.5 hover:bg-white/10">
+          <Link to="/" className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
             Início
+          </Link>
+          <Link to="/busca" className="rounded-full px-3 py-1.5 hover:bg-muted">
+            Produtos
           </Link>
           {categories.map((c) => (
             <Link
               key={c.id}
               to="/categoria/$slug"
               params={{ slug: c.slug }}
-              className="whitespace-nowrap rounded-full px-3 py-1.5 hover:bg-white/10"
+              className="whitespace-nowrap rounded-full px-3 py-1.5 hover:bg-muted"
             >
               {c.name}
             </Link>
