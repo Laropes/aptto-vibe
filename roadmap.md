@@ -1,11 +1,6 @@
 # Roadmap
 
-- [x] Painel de admin (senha 400400): adicionar/editar/remover produtos, aba de categorias — src/routes/admin.tsx
-- [x] Página /endereco (Meu endereço)
-- [x] Páginas legais: /politica-de-privacidade, /termos-de-servico, /trocas-e-devolucoes
-- [x] Endereço completo: bairro, número, complemento, cidade/UF; tudo enviado no e-mail (CEP incluído)
-- [x] Logo nova (appto-logo-v2) + favicon atualizado
-- [x] Verificação no navegador: home, admin e endereço OK
-- [x] Frete fixo R$17,90 em todos os produtos; exibido no checkout com total (produto + frete)
-- [x] Layout inspirado na loja do link (lojadlstoree): banner único no topo, faixa CATEGORIAS, cards com botão Comprar, rodapé escuro
-- [x] Banner em duas versões (claro/escuro) que trocam quando o visitante muda o tema
+- [x] Corrigir CPF e CEP no e-mail de entrega e verificar o checkout.
+- [x] Acrescentar área SiriusPay no painel, preservando o cadastro atual; cadastro SiriusPay desativado até conectar.
+- [ ] Ativar pagamentos SiriusPay Pix/cartão e notificações verificadas — aguarda nova tentativa com credenciais válidas, autorizada pelo proprietário; a primeira conexão foi recusada pela SiriusPay.
+- [ ] Confirmar recebimento real no Gmail — aguarda verificação do proprietário, sem enviar dados fictícios.

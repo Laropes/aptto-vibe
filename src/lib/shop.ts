@@ -17,6 +17,7 @@ export type Address = {
   nome: string;
   telefone: string;
   cep: string;
+  cpf?: string;
   rua: string;
   numero: string;
   complemento: string;
@@ -48,7 +49,9 @@ export function loadAddress(): Address | null {
 }
 
 export function saveAddress(address: Address) {
-  localStorage.setItem(ADDRESS_KEY, JSON.stringify(address));
+  // CPF is collected for each purchase, not kept on the device.
+  const { cpf: _cpf, ...deliveryAddress } = address;
+  localStorage.setItem(ADDRESS_KEY, JSON.stringify(deliveryAddress));
 }
 
 export function clearAddress() {

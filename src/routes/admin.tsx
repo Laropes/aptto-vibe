@@ -272,6 +272,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="mb-6">
           <TabsTrigger value="produtos">Produtos</TabsTrigger>
+          <TabsTrigger value="siriuspay">SiriusPay</TabsTrigger>
           <TabsTrigger value="categorias">Categorias</TabsTrigger>
         </TabsList>
 
@@ -378,6 +379,19 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
                 ))}
               </ul>
             )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="siriuspay" className="max-w-2xl">
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <h2 className="font-display text-lg font-semibold">Produtos com checkout SiriusPay</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Nova opção para receber por Pix e cartão dentro da Appto, mantendo o envio dos dados de entrega para o Gmail.</p>
+            <div role="status" className="mt-4 rounded-lg border bg-muted/50 p-4 text-sm">
+              <p className="font-medium">Aguardando conexão SiriusPay</p>
+              <p className="mt-1 text-muted-foreground">A SiriusPay recusou a chave pública na verificação. Conecte credenciais de vendas válidas pelo formulário seguro do Lovable para ativar esta opção.</p>
+            </div>
+            <Button className="mt-4" disabled>Adicionar produto SiriusPay (indisponível)</Button>
+            <p className="mt-3 text-xs text-muted-foreground">O cadastro de produtos com link PinPay continua disponível na aba Produtos. Nenhuma cobrança SiriusPay será criada enquanto a conexão e a confirmação de pagamentos não estiverem prontas.</p>
           </div>
         </TabsContent>
 

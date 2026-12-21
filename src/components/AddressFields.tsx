@@ -1,13 +1,16 @@
 import type { Address } from "@/lib/shop";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatCpf } from "@/lib/delivery";
 
 export function AddressFields({
   value,
   onChange,
+  collectCpf = false,
 }: {
   value: Address;
   onChange: (next: Address) => void;
+  collectCpf?: boolean;
 }) {
   function set(key: keyof Address, v: string) {
     onChange({ ...value, [key]: v });
@@ -43,6 +46,14 @@ export function AddressFields({
           />
         </div>
       </div>
+      {collectCpf && (
+        <div className="grid gap-1.5">
+          <Label htmlFor="cpf">CPF</Label>
+          <Input id="cpf" value={value.cpf ?? ""} onChange={(e) => set("cpf", formatCpf(e.target.value))}
+            placeholder="000.000.000-00" inputMode="numeric" autoComplete="off" required maxLength={14} />
+          <p className="text-xs text-muted-foreground">Enviado com o CEP para identificar seu pedido. Não fica salvo neste aparelho.</p>
+        </div>
+      )}
       <div className="grid gap-1.5">
         <Label htmlFor="rua">Rua / Avenida</Label>
         <Input
