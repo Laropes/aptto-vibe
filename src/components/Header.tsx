@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Menu, MapPin, Moon, Search, Settings, Sun } from "lucide-react";
 import { useState } from "react";
 
-import logo from "@/assets/appto-logo-v2.png.asset.json";
 import { fetchCategories } from "@/lib/shop";
 import { useTheme } from "@/lib/theme";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+const logo = { url: "/images/appto-logo-v2.png" };
 
 export function Header() {
   const navigate = useNavigate();

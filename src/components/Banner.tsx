@@ -1,6 +1,7 @@
-import bannerClaro from "@/assets/banner-claro.png.asset.json";
-import bannerEscuro from "@/assets/banner-escuro.webp.asset.json";
 import { useTheme } from "@/lib/theme";
+
+const bannerClaro = { url: "/images/banner-claro.png" };
+const bannerEscuro = { url: "/images/banner-escuro.webp" };
 
 export function Banner() {
   const { theme } = useTheme();
