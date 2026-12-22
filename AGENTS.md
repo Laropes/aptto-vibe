@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Netlify production uses vite.netlify.config.ts and scripts/build-netlify.mjs with Nitro's netlify preset; keep vite.config.ts for Lovable preview to avoid coupling external deployment to editor plugins.
+- Netlify builds materialize original asset pointer URLs into dist without rewriting references; never change Cloud data or permissions for deployment without the owner's approval.

@@ -1,99 +1,85 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const ADMIN_PASSWORD = "400400";
-
-function check(password: string) {
-  if (password !== ADMIN_PASSWORD) throw new Error("Senha incorreta");
-}
+const idSchema = z.object({ id: z.string().uuid() });
 
 export const verifyAdmin = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
-  .handler(async ({ data }) => {
-    return { ok: data.password === ADMIN_PASSWORD };
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    return { ok: !error && data === true };
   });
 
 export const uploadProductImage = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; fileName: string; contentType: string; base64: string }) => data)
-  .handler(async ({ data }) => {
-    check(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({
+    fileName: z.string().min(1).max(200),
+    contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]),
+    base64: z.string().min(1).max(7 * 1024 * 1024),
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { requireAdmin } = await import("./admin-access.server");
+    await requireAdmin(context.supabase, context.userId);
     const binary = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0));
-    const ext = (data.fileName.split(".").pop() ?? "jpg").toLowerCase();
+    if (binary.byteLength > 5 * 1024 * 1024) throw new Error("Foto acima de 5MB");
+    const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" }[data.contentType];
     const path = `${crypto.randomUUID()}.${ext}`;
-
-    const { error } = await supabaseAdmin.storage
-      .from("product-images")
-      .upload(path, binary, { contentType: data.contentType || "image/jpeg" });
+    const { error } = await context.supabase.storage.from("product-images").upload(path, binary, { contentType: data.contentType });
     if (error) throw new Error(error.message);
-
-    return { path };
+    const { data: preview, error: previewError } = await context.supabase.storage.from("product-images").createSignedUrl(path, 3600);
+    if (previewError) throw new Error(previewError.message);
+    return { path, previewUrl: preview.signedUrl };
   });
 
 export const saveProduct = createServerFn({ method: "POST" })
-  .inputValidator(
-    (data: {
-      password: string;
-      id?: string;
-      name: string;
-      description: string;
-      price: number;
-      payment_link: string;
-      images: string[];
-      category_id: string | null;
-    }) => data,
-  )
-  .handler(async ({ data }) => {
-    check(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const row = {
-      name: data.name,
-      description: data.description,
-      price: data.price,
-      payment_link: data.payment_link,
-      images: data.images,
-      category_id: data.category_id,
-    };
-    const query = data.id
-      ? supabaseAdmin.from("products").update(row).eq("id", data.id)
-      : supabaseAdmin.from("products").insert(row);
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({
+    id: z.string().uuid().optional(), name: z.string().trim().min(1).max(150),
+    description: z.string().max(3000), price: z.number().finite().positive(),
+    payment_link: z.union([z.literal(""), z.string().url().refine((url) => /^https?:\/\//.test(url))]),
+    images: z.array(z.string().min(1).max(2048)).min(1).max(30), category_id: z.string().uuid().nullable(),
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { requireAdmin } = await import("./admin-access.server");
+    await requireAdmin(context.supabase, context.userId);
+    const { id, ...row } = data;
+    const query = id ? context.supabase.from("products").update(row).eq("id", id) : context.supabase.from("products").insert(row);
     const { error } = await query;
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
 
 export const deleteProduct = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; id: string }) => data)
-  .handler(async ({ data }) => {
-    check(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("products").delete().eq("id", data.id);
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => idSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { requireAdmin } = await import("./admin-access.server");
+    await requireAdmin(context.supabase, context.userId);
+    const { error } = await context.supabase.from("products").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
 
 export const saveCategory = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; name: string }) => data)
-  .handler(async ({ data }) => {
-    check(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const slug = data.name
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-    const { error } = await supabaseAdmin.from("categories").insert({ name: data.name, slug });
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ name: z.string().trim().min(1).max(60) }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { requireAdmin } = await import("./admin-access.server");
+    await requireAdmin(context.supabase, context.userId);
+    const slug = data.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const { error } = await context.supabase.from("categories").insert({ name: data.name, slug });
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
 
 export const deleteCategory = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; id: string }) => data)
-  .handler(async ({ data }) => {
-    check(data.password);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("categories").delete().eq("id", data.id);
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => idSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { requireAdmin } = await import("./admin-access.server");
+    await requireAdmin(context.supabase, context.userId);
+    const { error } = await context.supabase.from("categories").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });

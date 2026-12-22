@@ -1,0 +1,11 @@
+[build]
+  command = "bun run build:netlify"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  BUN_VERSION = "1.4.5"
+  NITRO_PRESET = "netlify"
+
+# The pinned Nitro version emits SSR into .netlify/functions-internal/server.
+# Its server.mjs declares path /* and preferStatic. No SPA fallback is needed.

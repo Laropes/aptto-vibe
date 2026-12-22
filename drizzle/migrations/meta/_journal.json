@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797897880266,
+      "tag": "0000_netlify_secure_admin_access",
+      "breakpoints": true
+    }
+  ]
+}
