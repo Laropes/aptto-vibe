@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { AdminContact } from "@/components/AdminContact";
 import { toast } from "sonner";
 import { Lock, Trash2, Pencil, Upload, X, Plus, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,8 +54,6 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const PW_KEY = "appto-admin-pw";
-
 type Form = {
   id?: string;
   name: string;
@@ -65,70 +66,94 @@ type Form = {
 const emptyForm: Form = { name: "", description: "", price: "", payment_link: "", images: [], category_id: "" };
 
 function AdminPage() {
-  const [password, setPassword] = useState<string | null>(null);
-  const [input, setInput] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [registering, setRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const queryClient = useQueryClient();
   const verify = useServerFn(verifyAdmin);
-
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
-    if (saved) setPassword(saved);
+    sessionStorage.removeItem("appto-admin-pw");
+    setHydrated(true);
   }, []);
+  const access = useQuery({
+    queryKey: ["admin-access"], enabled: hydrated, retry: false,
+    queryFn: async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return false;
+      const result = await verify();
+      return result.ok;
+    },
+  });
 
   async function login(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
-      const { ok } = await verify({ data: { password: input } });
-      if (!ok) {
-        toast.error("Senha incorreta");
-        return;
+      if (registering) {
+        const { data, error } = await supabase.auth.signUp({
+          email, password, options: { emailRedirectTo: `${window.location.origin}/admin` },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          toast.success("Confira seu e-mail para confirmar a conta. Depois, entre no painel.");
+          setRegistering(false);
+          return;
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
       }
-      sessionStorage.setItem(PW_KEY, input);
-      setPassword(input);
+      const result = await access.refetch();
+      if (!result.data) toast.error("Esta conta não tem permissão administrativa. Use o e-mail autorizado e confirme sua conta.");
+      setPassword("");
     } catch {
-      toast.error("Não foi possível verificar. Tente novamente.");
-    } finally {
-      setLoading(false);
-    }
+      toast.error(registering ? "Não foi possível criar a conta. Use uma senha forte e confira o e-mail." : "Não foi possível entrar. Confira e-mail, senha e confirmação da conta.");
+    } finally { setLoading(false); }
   }
 
-  if (!password) {
+  async function logout() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    queryClient.setQueryData(["admin-access"], false);
+    setPassword("");
+  }
+
+  if (!hydrated || access.isFetching) {
+    return <p role="status" className="px-4 py-16 text-center text-muted-foreground">Verificando acesso...</p>;
+  }
+  if (!access.data) {
     return (
       <div className="mx-auto flex max-w-sm flex-col px-4 py-16">
         <form onSubmit={login} className="card-surface rounded-2xl border bg-card p-6 shadow-sm">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Lock className="h-5 w-5" />
-          </div>
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><Lock className="h-5 w-5" /></div>
           <h1 className="text-center font-display text-xl font-bold">Painel de admin</h1>
-          <p className="mb-5 text-center text-sm text-muted-foreground">Digite a senha para continuar</p>
-          <Input type="password" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Senha" autoFocus />
-          <Button type="submit" className="mt-4 w-full" disabled={loading || !input}>
-            {loading ? "Verificando..." : "Entrar"}
-          </Button>
+          <p className="mb-5 text-center text-sm text-muted-foreground">Entre com a conta autorizada da loja. A senha compartilhada antiga não é mais utilizada.</p>
+          <div className="grid gap-2">
+            <Label htmlFor="admin-email">E-mail do administrador</Label>
+            <Input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Label htmlFor="admin-password">Senha da conta</Label>
+            <Input id="admin-password" type="password" autoComplete={registering ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={registering ? 12 : 1} required />
+          </div>
+          <Button type="submit" className="mt-4 w-full" disabled={loading}>{loading ? "Aguarde..." : registering ? "Criar conta administrativa" : "Entrar"}</Button>
+          <Button type="button" variant="ghost" className="mt-2 w-full" onClick={() => setRegistering(!registering)} disabled={loading}>{registering ? "Já tenho conta" : "Primeiro acesso: criar minha conta"}</Button>
+          {access.error && <p role="alert" className="mt-3 text-sm text-destructive">Não foi possível verificar o acesso. Entre novamente.</p>}
         </form>
       </div>
     );
   }
-
-  return (
-    <Dashboard
-      password={password}
-      onLogout={() => {
-        sessionStorage.removeItem(PW_KEY);
-        setPassword(null);
-        setInput("");
-      }}
-    />
-  );
+  return <Dashboard onLogout={logout} />;
 }
 
-function Dashboard({ password, onLogout }: { password: string; onLogout: () => void }) {
+function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [form, setForm] = useState<Form>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [imagePreviews, setImagePreviews] = useState<Record<string, string>>({});
   const [newCat, setNewCat] = useState("");
   const [tab, setTab] = useState("produtos");
 
@@ -162,10 +187,11 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
           continue;
         }
         const base64 = await toBase64(file);
-        const { path } = await upload({
-          data: { password, fileName: file.name, contentType: file.type, base64 },
+        const { path, previewUrl } = await upload({
+          data: { fileName: file.name, contentType: file.type, base64 },
         });
         paths.push(path);
+        setImagePreviews((previous) => ({ ...previous, [path]: previewUrl }));
       }
       setForm((f) => ({ ...f, images: [...f.images, ...paths] }));
     } catch (e) {
@@ -185,7 +211,6 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
     try {
       await save({
         data: {
-          password,
           ...(form.id ? { id: form.id } : {}),
           name: form.name.trim(),
           description: form.description.trim(),
@@ -207,7 +232,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
 
   async function removeProduct(id: string) {
     try {
-      await del({ data: { password, id } });
+      await del({ data: { id } });
       toast.success("Produto removido");
       if (form.id === id) setForm(emptyForm);
       reload();
@@ -234,7 +259,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
     e.preventDefault();
     if (!newCat.trim()) return;
     try {
-      await saveCat({ data: { password, name: newCat.trim() } });
+      await saveCat({ data: { name: newCat.trim() } });
       setNewCat("");
       toast.success("Categoria criada");
       reload();
@@ -245,7 +270,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
 
   async function removeCategory(id: string) {
     try {
-      await delCat({ data: { password, id } });
+      await delCat({ data: { id } });
       toast.success("Categoria removida");
       reload();
     } catch (e) {
@@ -274,6 +299,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
           <TabsTrigger value="produtos">Produtos</TabsTrigger>
           <TabsTrigger value="siriuspay">SiriusPay</TabsTrigger>
           <TabsTrigger value="categorias">Categorias</TabsTrigger>
+          <TabsTrigger value="contato">WhatsApp</TabsTrigger>
         </TabsList>
 
         <TabsContent value="produtos" className="grid gap-6 lg:grid-cols-[420px_1fr]">
@@ -287,7 +313,7 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
                 <div className="grid grid-cols-4 gap-2">
                   {form.images.map((img, i) => (
                     <div key={img} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
-                      <img src={imageUrl(img)} alt="" className="h-full w-full object-cover" />
+                      <img src={imagePreviews[img] ?? imageUrl(img)} alt="" className="h-full w-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, images: f.images.filter((_, j) => j !== i) }))}
@@ -394,6 +420,8 @@ function Dashboard({ password, onLogout }: { password: string; onLogout: () => v
             <p className="mt-3 text-xs text-muted-foreground">O cadastro de produtos com link PinPay continua disponível na aba Produtos. Nenhuma cobrança SiriusPay será criada enquanto a conexão e a confirmação de pagamentos não estiverem prontas.</p>
           </div>
         </TabsContent>
+
+        <TabsContent value="contato"><AdminContact /></TabsContent>
 
         <TabsContent value="categorias" className="max-w-xl">
           <div className="rounded-2xl border bg-card p-5 shadow-sm">

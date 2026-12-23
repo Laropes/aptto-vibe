@@ -7,6 +7,8 @@ const idSchema = z.object({ id: z.string().uuid() });
 export const verifyAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { error: claimError } = await context.supabase.rpc("claim_store_admin");
+    if (claimError) return { ok: false };
     const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     return { ok: !error && data === true };
   });

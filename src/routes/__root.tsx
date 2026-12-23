@@ -17,6 +17,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/lib/theme";
+import { WhatsAppContact } from "@/components/WhatsAppContact";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -129,6 +131,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isApi = pathname.startsWith("/api/");
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries({ queryKey: ["admin-access"] });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -141,6 +150,7 @@ function RootComponent() {
           </main>
           {!isApi && <Footer />}
         </div>
+        {!isApi && pathname !== "/admin" && <WhatsAppContact />}
         <Toaster position="top-center" richColors />
       </ThemeProvider>
     </QueryClientProvider>

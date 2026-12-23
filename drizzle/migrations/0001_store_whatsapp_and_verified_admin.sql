@@ -1,0 +1,14 @@
+CREATE FUNCTION public.claim_store_admin() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF NOT EXISTS (SELECT 1 FROM auth.users WHERE id = (select auth.uid()) AND lower(email) = 'gerebokslaropes@gmail.com' AND email_confirmed_at IS NOT NULL) THEN RETURN false; END IF; INSERT INTO public.user_roles(user_id, role) VALUES ((select auth.uid()), 'admin') ON CONFLICT (user_id, role) DO NOTHING; RETURN true; END $$;
+REVOKE EXECUTE ON FUNCTION public.claim_store_admin() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.claim_store_admin() TO authenticated, service_role;
+CREATE TABLE public.store_settings (id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1), whatsapp_number text);
+GRANT SELECT ON public.store_settings TO anon, authenticated;
+GRANT INSERT, UPDATE ON public.store_settings TO authenticated;
+GRANT ALL ON public.store_settings TO service_role;
+ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY store_settings_public_read ON public.store_settings FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY store_settings_admin_insert ON public.store_settings FOR INSERT TO authenticated WITH CHECK ((select public.has_role((select auth.uid()), 'admin')));
+CREATE POLICY store_settings_admin_update ON public.store_settings FOR UPDATE TO authenticated USING ((select public.has_role((select auth.uid()), 'admin'))) WITH CHECK ((select public.has_role((select auth.uid()), 'admin')));
+INSERT INTO public.store_settings(id, whatsapp_number) VALUES (1, NULL);
+ALTER POLICY product_images_public_referenced ON storage.objects USING (bucket_id = 'product-images' AND EXISTS (SELECT 1 FROM public.products p WHERE storage.objects.name = ANY(p.images)));
+ALTER POLICY product_images_authenticated_read ON storage.objects USING (bucket_id = 'product-images' AND ((select public.has_role((select auth.uid()), 'admin')) OR EXISTS (SELECT 1 FROM public.products p WHERE storage.objects.name = ANY(p.images))));

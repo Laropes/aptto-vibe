@@ -123,6 +123,22 @@ export type Database = {
           },
         ]
       }
+      store_settings: {
+        Row: {
+          id: number
+          whatsapp_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          whatsapp_number?: string | null
+        }
+        Update: {
+          id?: number
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -147,6 +163,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_store_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

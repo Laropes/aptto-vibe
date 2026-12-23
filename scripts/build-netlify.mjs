@@ -17,7 +17,7 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 
 // Retain every pointer and URL; vendor the exact CDN bytes into deploy output.
 // No image conversion, replacement, or change to Cloud storage is performed.
-const assetOrigin = "https://aptto-vibe.lovable.app";
+const assetOrigin = "https://project--bede2f1a-cc36-4151-9aa5-cfd5978f1f43.lovable.app";
 for (const file of await readdir("src/assets")) {
   if (!file.endsWith(".asset.json")) continue;
   const pointer = JSON.parse(await readFile(resolve("src/assets", file), "utf8"));
@@ -52,8 +52,8 @@ while (true) {
 for (const path of paths) {
   if (/^https?:\/\//.test(path)) continue;
   if (path.split("/").some((part) => part === ".." || !part)) throw new Error("Invalid product image path");
-  const imagePath = `/api/public/img/${path.split("/").map(encodeURIComponent).join("/")}`;
-  const response = await fetch(new URL(imagePath, assetOrigin), { signal: AbortSignal.timeout(60000) });
+  const storagePath = `/storage/v1/object/authenticated/product-images/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const response = await fetch(new URL(storagePath, backendUrl), { headers: { apikey: publicKey }, signal: AbortSignal.timeout(60000) });
   if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) throw new Error(`Product image unavailable (${response.status})`);
   const target = resolve("dist/api/public/img", path);
   if (!target.startsWith(`${resolve("dist/api/public/img")}/`)) throw new Error("Invalid image destination");

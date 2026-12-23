@@ -5,10 +5,11 @@ export const Route = createFileRoute("/api/public/img/$")({
     handlers: {
       GET: async ({ params }) => {
         const path = (params as { _splat?: string })._splat ?? "";
-        if (!path) return new Response("Not found", { status: 404 });
+        if (!path || path.split("/").some((part) => !part || part === "..")) return new Response("Not found", { status: 404 });
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.storage.from("product-images").download(path);
+        const { createPublicStorageClient } = await import("@/lib/public-storage.server");
+        // RLS permits only files referenced by publicly readable products.
+        const { data, error } = await createPublicStorageClient().storage.from("product-images").download(path);
         if (error || !data) return new Response("Not found", { status: 404 });
 
         return new Response(await data.arrayBuffer(), {
