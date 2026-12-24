@@ -11,3 +11,4 @@
 
 - Netlify production uses vite.netlify.config.ts and scripts/build-netlify.mjs with Nitro's netlify preset; keep vite.config.ts for Lovable preview to avoid coupling external deployment to editor plugins.
 - Netlify builds materialize original asset pointer URLs into dist without rewriting references; never change Cloud data or permissions for deployment without the owner's approval.
+- Netlify production inlines only the public Cloud URL and publishable key into generated server code, because file-based Netlify variables do not reach Functions; never inline private keys.

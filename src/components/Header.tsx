@@ -100,7 +100,7 @@ export function Header() {
             className="flex items-center gap-1.5 rounded-full p-2.5 text-xs font-medium transition-colors hover:bg-white/10"
           >
             <Settings className="size-5" />
-            <span className="hidden lg:inline">Painel de admin</span>
+            <span className="hidden sm:inline">Admin</span>
           </Link>
         </div>
       </div>

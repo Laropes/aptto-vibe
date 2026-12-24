@@ -66,10 +66,11 @@ type Form = {
 const emptyForm: Form = { name: "", description: "", price: "", payment_link: "", images: [], category_id: "" };
 
 function AdminPage() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("gerebokslaropes@gmail.com");
   const [password, setPassword] = useState("");
   const [registering, setRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const queryClient = useQueryClient();
   const verify = useServerFn(verifyAdmin);
@@ -108,9 +109,33 @@ function AdminPage() {
       const result = await access.refetch();
       if (!result.data) toast.error("Esta conta não tem permissão administrativa. Use o e-mail autorizado e confirme sua conta.");
       setPassword("");
-    } catch {
-      toast.error(registering ? "Não foi possível criar a conta. Use uma senha forte e confira o e-mail." : "Não foi possível entrar. Confira e-mail, senha e confirmação da conta.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("Email not confirmed")) {
+        toast.error("Confirme o e-mail da loja primeiro. Você pode reenviar a confirmação abaixo.");
+      } else if (message.includes("Invalid login credentials")) {
+        toast.error("E-mail ou senha da Appto incorretos. Não use a senha do Gmail.");
+      } else {
+        toast.error(registering ? "Não foi possível criar a conta. Use uma senha forte e confira o e-mail." : "Não foi possível entrar. Confira os dados e tente novamente.");
+      }
     } finally { setLoading(false); }
+  }
+
+  async function resendConfirmation() {
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/admin` },
+      });
+      if (error) throw error;
+      toast.success("Confirmação reenviada. Abra o link mais recente recebido no e-mail da loja.");
+    } catch {
+      toast.error("Não foi possível reenviar agora. Confira o e-mail e tente novamente.");
+    } finally {
+      setResending(false);
+    }
   }
 
   async function logout() {
@@ -130,14 +155,16 @@ function AdminPage() {
         <form onSubmit={login} className="card-surface rounded-2xl border bg-card p-6 shadow-sm">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><Lock className="h-5 w-5" /></div>
           <h1 className="text-center font-display text-xl font-bold">Painel de admin</h1>
-          <p className="mb-5 text-center text-sm text-muted-foreground">Entre com a conta autorizada da loja. A senha compartilhada antiga não é mais utilizada.</p>
+          <p className="mb-5 text-center text-sm text-muted-foreground">O e-mail da loja já está preenchido. Digite sua senha exclusiva da Appto para entrar.</p>
           <div className="grid gap-2">
             <Label htmlFor="admin-email">E-mail do administrador</Label>
             <Input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <Label htmlFor="admin-password">Senha da conta</Label>
-            <Input id="admin-password" type="password" autoComplete={registering ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={registering ? 12 : 1} required />
+            <Label htmlFor="admin-password">Senha da Appto</Label>
+            <Input id="admin-password" type="password" autoComplete={registering ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={registering ? 12 : 1} required autoFocus />
+            <p className="text-xs leading-relaxed text-muted-foreground">Por segurança, nunca use a senha do seu Gmail. A senha da Appto é independente.</p>
           </div>
-          <Button type="submit" className="mt-4 w-full" disabled={loading}>{loading ? "Aguarde..." : registering ? "Criar conta administrativa" : "Entrar"}</Button>
+          <Button type="submit" className="mt-4 w-full" disabled={loading}>{loading ? "Aguarde..." : registering ? "Criar conta administrativa" : "Entrar no painel"}</Button>
+          {!registering && <Button type="button" variant="ghost" className="mt-2 w-full" onClick={resendConfirmation} disabled={resending || !email.trim()}>{resending ? "Reenviando..." : "Reenviar confirmação do e-mail"}</Button>}
           <Button type="button" variant="ghost" className="mt-2 w-full" onClick={() => setRegistering(!registering)} disabled={loading}>{registering ? "Já tenho conta" : "Primeiro acesso: criar minha conta"}</Button>
           {access.error && <p role="alert" className="mt-3 text-sm text-destructive">Não foi possível verificar o acesso. Entre novamente.</p>}
         </form>

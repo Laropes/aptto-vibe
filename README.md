@@ -5,18 +5,16 @@ A loja usa React + TanStack Start, Vite 8, Nitro e Bun. O site pode ser hospedad
 ## Publicar pela Netlify
 
 1. Conecte o repositório GitHub na Netlify.
-2. Adicione as quatro variáveis públicas abaixo (inclua escopos Builds e Functions para as duas variáveis do servidor).
+2. Adicione somente as duas variáveis públicas abaixo, com acesso às compilações.
 3. Publique. O arquivo `netlify.toml` define o comando e o diretório; não crie pastas ou redirecionamentos SPA manualmente.
-4. Abra `/admin`, use **Primeiro acesso: criar minha conta**, confirme seu e-mail e entre. Somente a conta confirmada `gerebokslaropes@gmail.com` recebe a permissão administrativa. Escolha sua própria senha forte; a senha compartilhada antiga foi desativada.
+4. Abra `/admin`, use **Primeiro acesso: criar minha conta**, confirme seu e-mail e entre. Somente a conta confirmada `gerebokslaropes@gmail.com` recebe a permissão administrativa. Escolha uma senha forte exclusiva da Appto, nunca a senha do Gmail; a senha compartilhada antiga foi desativada.
 
 | Variável | Valor / origem | Uso |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | Copiar o valor de mesmo nome no `.env` do projeto | Navegador, compilação |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Copiar o valor de mesmo nome no `.env` do projeto | Chave pública, navegador |
-| `SUPABASE_URL` | Mesmo valor de `VITE_SUPABASE_URL` | Servidor, Functions |
-| `SUPABASE_PUBLISHABLE_KEY` | Mesmo valor de `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública, Functions |
+| `VITE_SUPABASE_URL` | Copiar o valor de mesmo nome no `.env` do projeto | Navegador, compilação e Functions |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Copiar o valor de mesmo nome no `.env` do projeto | Chave pública, navegador e Functions |
 
-Nenhuma chave privada é necessária para o catálogo, painel, fotos, pedidos ou WhatsApp. **Não adicione `SUPABASE_SERVICE_ROLE_KEY` nem `LOVABLE_API_KEY` à Netlify para estas funcionalidades.** Não use chave privada em variáveis `VITE_*`. Valores de segredos não devem ser enviados ao chat ou GitHub.
+A compilação da Netlify copia esses dois valores públicos para o servidor gerado. Isso é necessário porque variáveis declaradas no `netlify.toml` não ficam disponíveis dentro das Functions. Nenhuma chave privada é necessária para o catálogo, painel, fotos, pedidos ou WhatsApp. **Não adicione `SUPABASE_SERVICE_ROLE_KEY` nem `LOVABLE_API_KEY` à Netlify para estas funcionalidades.** Não use chave privada em variáveis `VITE_*`. Valores de segredos não devem ser enviados ao chat ou GitHub.
 
 ### Configuração final
 
@@ -52,7 +50,8 @@ A compilação também verifica o catálogo público e inclui uma cópia das fot
 
 ## Ajustes de serviços após conhecer o domínio
 
-- Confirme o e-mail administrativo pelo link recebido antes de entrar. Caso a confirmação redirecione para o domínio antigo, a conta pode ser confirmada ali e depois utilizada na Netlify. Para retornar diretamente à Netlify, adicione seu novo endereço às URLs de redirecionamento permitidas em More → Users → Settings na Lovable Cloud.
+- Em More → Users → Settings → Advanced → Redirect URLs, adicione `https://apptos-loja-online.netlify.app/**`. O painel usa o endereço atual ao criar a conta e reenviar a confirmação, mas o serviço de contas só retorna à Netlify depois dessa liberação.
+- O Google Safe Browsing sinalizou páginas do domínio como possível phishing. A tela do painel deixa claro que a senha é exclusiva da Appto e não do Gmail. Depois do deploy corrigido, solicite uma revisão em Google Search Console → Security & Manual Actions → Security Issues → Request Review; somente o Google pode remover essa reputação do domínio.
 - Se sua conta EmailJS usa uma lista de domínios permitidos, inclua o novo domínio `.netlify.app`. Sem acesso a essa conta, esta configuração não pode ser verificada daqui.
 - Confirme recebimento real do pedido no Gmail. Os testes não enviam pedidos fictícios nem fazem cobranças reais.
 
