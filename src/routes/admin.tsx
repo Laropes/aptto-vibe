@@ -66,7 +66,7 @@ type Form = {
 const emptyForm: Form = { name: "", description: "", price: "", payment_link: "", images: [], category_id: "" };
 
 function AdminPage() {
-  const [email, setEmail] = useState("gerebokslaropes@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [registering, setRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -155,12 +155,12 @@ function AdminPage() {
         <form onSubmit={login} className="card-surface rounded-2xl border bg-card p-6 shadow-sm">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><Lock className="h-5 w-5" /></div>
           <h1 className="text-center font-display text-xl font-bold">Painel de admin</h1>
-          <p className="mb-5 text-center text-sm text-muted-foreground">O e-mail da loja já está preenchido. Digite sua senha exclusiva da Appto para entrar.</p>
+          <p className="mb-5 text-center text-sm text-muted-foreground">Entre com o e-mail autorizado da loja e sua senha exclusiva da Appto.</p>
           <div className="grid gap-2">
             <Label htmlFor="admin-email">E-mail do administrador</Label>
-            <Input id="admin-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input id="admin-email" type="email" autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} required />
             <Label htmlFor="admin-password">Senha da Appto</Label>
-            <Input id="admin-password" type="password" autoComplete={registering ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={registering ? 12 : 1} required autoFocus />
+            <Input id="admin-password" type="password" autoComplete={registering ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength={registering ? 12 : 1} required />
             <p className="text-xs leading-relaxed text-muted-foreground">Por segurança, nunca use a senha do seu Gmail. A senha da Appto é independente.</p>
           </div>
           <Button type="submit" className="mt-4 w-full" disabled={loading}>{loading ? "Aguarde..." : registering ? "Criar conta administrativa" : "Entrar no painel"}</Button>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, ImageOff, ShieldCheck, Truck } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft, ChevronRight, CreditCard, ImageOff, ShieldCheck, Truck } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { CheckoutDialog } from "@/components/CheckoutDialog";
 import { ProductCard } from "@/components/ProductCard";
@@ -32,6 +32,10 @@ function ProductPage() {
   });
   const { data: all = [] } = useQuery({ queryKey: ["products"], queryFn: fetchProducts });
 
+  useEffect(() => {
+    setActive(0);
+  }, [id]);
+
   if (isLoading) {
     return (
       <div className="mx-auto grid max-w-7xl gap-6 px-3 py-6 sm:px-5 lg:grid-cols-2">
@@ -53,27 +57,54 @@ function ProductPage() {
   }
 
   const related = all.filter((p) => p.id !== product.id && p.category_id === product.category_id).slice(0, 5);
-  const cover = product.images[active];
+  const currentImage = Math.min(active, Math.max(product.images.length - 1, 0));
+  const cover = product.images[currentImage];
 
   return (
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-5 sm:py-6">
       <div className="card-surface grid gap-6 p-4 sm:p-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-muted">
+          <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-muted">
             {cover ? (
-              <img src={imageUrl(cover)} alt={product.name} className="size-full object-contain" />
+              <img src={imageUrl(cover)} alt={`Foto ${currentImage + 1} de ${product.name}`} className="size-full object-contain" />
             ) : (
               <ImageOff className="size-10 text-muted-foreground" />
             )}
+            {product.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Foto anterior"
+                  onClick={() => setActive((currentImage - 1 + product.images.length) % product.images.length)}
+                  className="absolute left-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-foreground shadow-card transition-colors hover:bg-surface"
+                >
+                  <ChevronLeft className="size-6" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Próxima foto"
+                  onClick={() => setActive((currentImage + 1) % product.images.length)}
+                  className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/95 text-foreground shadow-card transition-colors hover:bg-surface"
+                >
+                  <ChevronRight className="size-6" />
+                </button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-header/90 px-3 py-1 text-xs font-medium text-header-foreground">
+                  Foto {currentImage + 1} de {product.images.length}
+                </span>
+              </>
+            )}
           </div>
           {product.images.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto">
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Fotos do produto">
               {product.images.map((img, i) => (
                 <button
+                  type="button"
                   key={img}
+                  aria-label={`Ver foto ${i + 1} de ${product.name}`}
+                  aria-pressed={i === currentImage}
                   onClick={() => setActive(i)}
-                  className={`size-16 shrink-0 overflow-hidden rounded-lg border-2 ${
-                    i === active ? "border-brand" : "border-transparent"
+                  className={`size-20 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition-colors sm:size-24 ${
+                    i === currentImage ? "border-brand" : "border-transparent hover:border-muted-foreground"
                   }`}
                 >
                   <img src={imageUrl(img)} alt="" className="size-full object-cover" />
