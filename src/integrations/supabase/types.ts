@@ -171,6 +171,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_store_image_owner: { Args: { _owner_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin"
