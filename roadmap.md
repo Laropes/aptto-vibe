@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Criar abas separadas de infoprodutos na loja e no painel.
+- [ ] Comprar infoprodutos diretamente pelo link, sem frete, endereço ou CPF; testar separação e compra.
+
 - [x] Tornar todas as fotos do produto navegáveis na página de detalhes, com setas, contador e miniaturas maiores; testado com três fotos simuladas.
 - [x] Subir o botão do WhatsApp 96px para não ficar encoberto pelo selo da Netlify; posição verificada no celular.
 - [x] Remover o Gmail preenchido automaticamente da entrada administrativa; formulário testado vazio no celular.

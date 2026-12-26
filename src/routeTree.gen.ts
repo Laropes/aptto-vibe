@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as EnderecoRouteImport } from './routes/endereco'
+import { Route as InfoprodutosRouteImport } from './routes/infoprodutos'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as TermosDeServicoRouteImport } from './routes/termos-de-servico'
 import { Route as TrocasEDevolucoesRouteImport } from './routes/trocas-e-devolucoes'
@@ -38,6 +39,11 @@ const BuscaRoute = BuscaRouteImport.update({
 const EnderecoRoute = EnderecoRouteImport.update({
   id: '/endereco',
   path: '/endereco',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoprodutosRoute = InfoprodutosRouteImport.update({
+  id: '/infoprodutos',
+  path: '/infoprodutos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
   '/endereco': typeof EnderecoRoute
+  '/infoprodutos': typeof InfoprodutosRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
   '/endereco': typeof EnderecoRoute
+  '/infoprodutos': typeof InfoprodutosRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/busca': typeof BuscaRoute
   '/endereco': typeof EnderecoRoute
+  '/infoprodutos': typeof InfoprodutosRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/busca'
     | '/endereco'
+    | '/infoprodutos'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/trocas-e-devolucoes'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/busca'
     | '/endereco'
+    | '/infoprodutos'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/trocas-e-devolucoes'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/busca'
     | '/endereco'
+    | '/infoprodutos'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/trocas-e-devolucoes'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BuscaRoute: typeof BuscaRoute
   EnderecoRoute: typeof EnderecoRoute
+  InfoprodutosRoute: typeof InfoprodutosRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   TermosDeServicoRoute: typeof TermosDeServicoRoute
   TrocasEDevolucoesRoute: typeof TrocasEDevolucoesRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/endereco'
       fullPath: '/endereco'
       preLoaderRoute: typeof EnderecoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infoprodutos': {
+      id: '/infoprodutos'
+      path: '/infoprodutos'
+      fullPath: '/infoprodutos'
+      preLoaderRoute: typeof InfoprodutosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/politica-de-privacidade': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BuscaRoute: BuscaRoute,
   EnderecoRoute: EnderecoRoute,
+  InfoprodutosRoute: InfoprodutosRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   TermosDeServicoRoute: TermosDeServicoRoute,
   TrocasEDevolucoesRoute: TrocasEDevolucoesRoute,

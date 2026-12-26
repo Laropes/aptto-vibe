@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { CheckoutDialog } from "@/components/CheckoutDialog";
 import { ProductCard } from "@/components/ProductCard";
-import { Button } from "@/components/ui/button";
+import { ProductBuyButton } from "@/components/ProductBuyButton";
+import { isDigitalProduct } from "@/lib/product-purchase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchProduct, fetchProducts, formatPrice, imageUrl } from "@/lib/shop";
 
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/produto/$id")({
       { name: "description", content: "Detalhes do produto, fotos, preço e compra segura na Appto." },
       { property: "og:title", content: "Produto — Appto" },
       { property: "og:description", content: "Compre com segurança na Appto." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProductPage,
@@ -56,7 +59,7 @@ function ProductPage() {
     );
   }
 
-  const related = all.filter((p) => p.id !== product.id && p.category_id === product.category_id).slice(0, 5);
+  const related = all.filter((p) => p.id !== product.id && isDigitalProduct(p) === isDigitalProduct(product) && p.category_id === product.category_id).slice(0, 5);
   const currentImage = Math.min(active, Math.max(product.images.length - 1, 0));
   const cover = product.images[currentImage];
 
@@ -118,9 +121,9 @@ function ProductPage() {
           <h1 className="font-display text-2xl font-bold leading-snug sm:text-3xl">{product.name}</h1>
           <p className="mt-4 font-display text-4xl font-bold text-price">{formatPrice(product.price)}</p>
           <p className="mt-1 text-sm text-success">Em até 12x no cartão ou à vista no Pix</p>
-          <p className="mt-1 text-sm font-medium text-brand">
+          {!isDigitalProduct(product) && <p className="mt-1 text-sm font-medium text-brand">
             Frete fixo de R$ 17,90 — total {formatPrice(product.price + 17.9)}
-          </p>
+          </p>}
 
           {product.description && (
             <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
@@ -132,19 +135,17 @@ function ProductPage() {
             <p className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-brand" /> Compra 100% segura
             </p>
-            <p className="flex items-center gap-2">
+            {!isDigitalProduct(product) && <p className="flex items-center gap-2">
               <Truck className="size-4 text-brand" /> Frete fixo de R$ 17,90 para todo o Brasil
-            </p>
+            </p>}
             <p className="flex items-center gap-2">
               <CreditCard className="size-4 text-brand" /> Pix, cartão e boleto
             </p>
           </div>
 
-          <Button size="lg" className="mt-6 h-12 text-base" onClick={() => setOpen(true)}>
-            Comprar agora
-          </Button>
+          <ProductBuyButton product={product} label="Comprar agora" className="mt-6 h-12 text-base" onPhysicalBuy={() => setOpen(true)} />
           <p className="mt-2 text-xs text-muted-foreground">
-            Você informa o endereço de entrega e depois é levado ao pagamento.
+            {isDigitalProduct(product) ? "Infoproduto: você segue diretamente para a página de pagamento." : "Você informa o endereço de entrega e depois é levado ao pagamento."}
           </p>
         </div>
       </div>

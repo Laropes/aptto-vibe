@@ -1,3 +1,4 @@
+import { productsOfType } from "@/lib/product-purchase";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, ShieldCheck, Star, Truck } from "lucide-react";
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Tudo o que você precisa, em um só lugar. Compra segura e entrega rápida.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Home,
@@ -34,7 +37,7 @@ const benefits = [
 ];
 
 function Home() {
-  const { data: products, isLoading } = useQuery({ queryKey: ["products"], queryFn: fetchProducts });
+  const { data: products, isLoading } = useQuery({ queryKey: ["products", "physical"], queryFn: async () => productsOfType(await fetchProducts(), false) });
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
 
   return (

@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ImageOff, ShoppingCart } from "lucide-react";
+import { ImageOff } from "lucide-react";
 import { useState } from "react";
 
 import { CheckoutDialog } from "@/components/CheckoutDialog";
-import { Button } from "@/components/ui/button";
+import { ProductBuyButton } from "@/components/ProductBuyButton";
+import { isDigitalProduct } from "@/lib/product-purchase";
 import { formatPrice, imageUrl, type Product } from "@/lib/shop";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -15,6 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
       <Link
         to="/produto/$id"
         params={{ id: product.id }}
+        aria-label={product.name}
         className="flex aspect-square items-center justify-center overflow-hidden bg-muted"
       >
         {cover ? (
@@ -31,11 +33,8 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="line-clamp-2 text-sm leading-snug">{product.name}</h3>
         <p className="font-display text-lg font-semibold text-price">{formatPrice(product.price)}</p>
-        <p className="text-xs font-medium text-brand">+ frete fixo R$ 17,90</p>
-        <Button className="mt-2 w-full gap-2" onClick={() => setOpen(true)}>
-          <ShoppingCart className="size-4" />
-          Comprar
-        </Button>
+        <p className="text-xs font-medium text-brand">{isDigitalProduct(product) ? "Infoproduto · pagamento direto" : "+ frete fixo R$ 17,90"}</p>
+        <ProductBuyButton product={product} className="mt-2 w-full gap-2" onPhysicalBuy={() => setOpen(true)} />
       </div>
       <CheckoutDialog product={product} open={open} onOpenChange={setOpen} />
     </div>

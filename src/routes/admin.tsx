@@ -1,3 +1,4 @@
+import { isDigitalProduct, productsOfType } from "@/lib/product-purchase";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -245,6 +246,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           payment_link: form.payment_link.trim(),
           images: form.images,
           category_id: form.category_id || null,
+          is_digital: tab === "infoprodutos",
         },
       });
       toast.success(form.id ? "Produto atualizado" : "Produto adicionado");
@@ -278,7 +280,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       images: p.images,
       category_id: p.category_id ?? "",
     });
-    setTab("produtos");
+    setTab(isDigitalProduct(p) ? "infoprodutos" : "produtos");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -305,6 +307,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     }
   }
 
+  const digitalTab = tab === "infoprodutos";
+  const listedProducts = productsOfType(products, digitalTab);
   const catName = (id: string | null) => categories.find((c) => c.id === id)?.name ?? "Sem categoria";
 
   return (
@@ -321,19 +325,21 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </Button>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="produtos">Produtos</TabsTrigger>
+      <Tabs value={tab} onValueChange={(next) => { if (next !== tab) setForm(emptyForm); setTab(next); }}>
+        <TabsList className="mb-6 flex h-auto flex-wrap">
+          <TabsTrigger value="produtos">Produtos físicos</TabsTrigger>
+          <TabsTrigger value="infoprodutos">Infoprodutos</TabsTrigger>
           <TabsTrigger value="siriuspay">SiriusPay</TabsTrigger>
           <TabsTrigger value="categorias">Categorias</TabsTrigger>
           <TabsTrigger value="contato">WhatsApp</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="produtos" className="grid gap-6 lg:grid-cols-[420px_1fr]">
+        {(tab === "produtos" || digitalTab) && <TabsContent value={tab} className="grid gap-6 lg:grid-cols-[420px_1fr]">
           <form onSubmit={submit} className="h-fit rounded-2xl border bg-card p-5 shadow-sm">
             <h2 className="mb-4 font-display text-lg font-semibold">
-              {form.id ? "Editar produto" : "Adicionar produto"}
+              {form.id ? (digitalTab ? "Editar infoproduto" : "Editar produto") : (digitalTab ? "Adicionar infoproduto" : "Adicionar produto")}
             </h2>
+            {digitalTab && <p className="mb-4 text-sm text-muted-foreground">Pagamento direto pelo link. Sem cobrança de frete e sem pedir endereço ou CPF na loja.</p>}
             <div className="grid gap-4">
               <div className="grid gap-1.5">
                 <Label>Fotos</Label>
@@ -391,8 +397,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                 </select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="p-link">Link de pagamento (PinPay)</Label>
-                <Input id="p-link" type="url" placeholder="https://..." value={form.payment_link} onChange={(e) => setForm({ ...form, payment_link: e.target.value })} />
+                <Label htmlFor="p-link">{digitalTab ? "Link de pagamento do infoproduto" : "Link de pagamento (PinPay)"}</Label>
+                <Input id="p-link" required={digitalTab} type="url" placeholder="https://..." value={form.payment_link} onChange={(e) => setForm({ ...form, payment_link: e.target.value })} />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="p-desc">Descrição</Label>
@@ -400,7 +406,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               </div>
               <div className="flex gap-2">
                 <Button type="submit" className="flex-1" disabled={saving || uploading}>
-                  {saving ? "Salvando..." : form.id ? "Salvar alterações" : "Adicionar produto"}
+                  {saving ? "Salvando..." : form.id ? "Salvar alterações" : digitalTab ? "Adicionar infoproduto" : "Adicionar produto"}
                 </Button>
                 {form.id && (
                   <Button type="button" variant="outline" onClick={() => setForm(emptyForm)}>Cancelar</Button>
@@ -410,12 +416,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </form>
 
           <div className="rounded-2xl border bg-card p-5 shadow-sm">
-            <h2 className="mb-4 font-display text-lg font-semibold">Produtos cadastrados</h2>
-            {products.length === 0 ? (
+            <h2 className="mb-4 font-display text-lg font-semibold">{digitalTab ? "Infoprodutos cadastrados" : "Produtos físicos cadastrados"}</h2>
+            {listedProducts.length === 0 ? (
               <p className="py-10 text-center text-sm text-muted-foreground">Nenhum produto ainda.</p>
             ) : (
               <ul className="divide-y">
-                {products.map((p) => (
+                {listedProducts.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-3">
                     <img src={imageUrl(p.images[0] ?? "")} alt="" className="h-14 w-14 shrink-0 rounded-lg border bg-muted object-cover" />
                     <div className="min-w-0 flex-1">
@@ -433,7 +439,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               </ul>
             )}
           </div>
-        </TabsContent>
+        </TabsContent>}
 
         <TabsContent value="siriuspay" className="max-w-2xl">
           <div className="rounded-2xl border bg-card p-5 shadow-sm">

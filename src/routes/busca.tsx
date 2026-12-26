@@ -1,3 +1,4 @@
+import { productsOfType } from "@/lib/product-purchase";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/busca")({
       { name: "description", content: "Pesquise produtos na loja Appto e compre com segurança." },
       { property: "og:title", content: "Buscar produtos — Appto" },
       { property: "og:description", content: "Encontre o que você precisa na Appto." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SearchPage,
@@ -29,7 +32,7 @@ function normalize(text: string) {
 
 function SearchPage() {
   const { q } = Route.useSearch();
-  const { data: products, isLoading } = useQuery({ queryKey: ["products"], queryFn: fetchProducts });
+  const { data: products, isLoading } = useQuery({ queryKey: ["products", "physical"], queryFn: async () => productsOfType(await fetchProducts(), false) });
 
   const term = normalize(q.trim());
   const list = (products ?? []).filter(

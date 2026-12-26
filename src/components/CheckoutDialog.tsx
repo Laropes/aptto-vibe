@@ -1,3 +1,4 @@
+import { isDigitalProduct } from "@/lib/product-purchase";
 import emailjs from "@emailjs/browser";
 import { CheckCircle2, Loader2, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -48,7 +49,7 @@ export function CheckoutDialog({
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isDigitalProduct(product)) return;
     const stored = loadAddress();
     if (stored) {
       setAddress(stored);
@@ -57,10 +58,11 @@ export function CheckoutDialog({
       setAddress(empty);
       setEditing(true);
     }
-  }, [open]);
+  }, [open, product.is_digital]);
 
   async function confirm(e?: React.FormEvent) {
     e?.preventDefault();
+    if (isDigitalProduct(product)) return;
     const validationError = deliveryError(address);
     if (validationError) {
       toast.error(validationError);
@@ -112,6 +114,8 @@ export function CheckoutDialog({
       setSending(false);
     }
   }
+
+  if (isDigitalProduct(product)) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

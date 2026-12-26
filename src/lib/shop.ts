@@ -8,6 +8,7 @@ export type Product = {
   description: string;
   price: number;
   payment_link: string;
+  is_digital: boolean;
   images: string[];
   category_id: string | null;
   created_at: string;
@@ -64,7 +65,7 @@ export function imageUrl(path: string) {
   return `/api/public/img/${path}`;
 }
 
-export const SHIPPING_FEE = 17.9;
+export { SHIPPING_FEE } from "./product-purchase";
 
 export function formatPrice(value: number) {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

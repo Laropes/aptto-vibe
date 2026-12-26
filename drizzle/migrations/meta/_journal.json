@@ -22,6 +22,13 @@
       "when": 1798158565340,
       "tag": "0002_bind_product_images_to_admin_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798243269426,
+      "tag": "0003_add_digital_product_type",
+      "breakpoints": true
     }
   ]
 }

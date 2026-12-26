@@ -88,6 +88,7 @@ export type Database = {
           description: string
           id: string
           images: string[]
+          is_digital: boolean
           name: string
           payment_link: string
           price: number
@@ -99,6 +100,7 @@ export type Database = {
           description?: string
           id?: string
           images?: string[]
+          is_digital?: boolean
           name: string
           payment_link?: string
           price?: number
@@ -109,6 +111,7 @@ export type Database = {
           description?: string
           id?: string
           images?: string[]
+          is_digital?: boolean
           name?: string
           payment_link?: string
           price?: number

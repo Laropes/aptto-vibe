@@ -1,3 +1,4 @@
+import { productsOfType } from "@/lib/product-purchase";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
@@ -12,6 +13,8 @@ export const Route = createFileRoute("/categoria/$slug")({
       { name: "description", content: "Veja todos os produtos desta categoria na loja Appto." },
       { property: "og:title", content: "Categoria — Appto" },
       { property: "og:description", content: "Produtos selecionados por categoria na Appto." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CategoryPage,
@@ -20,7 +23,7 @@ export const Route = createFileRoute("/categoria/$slug")({
 function CategoryPage() {
   const { slug } = Route.useParams();
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
-  const { data: products, isLoading } = useQuery({ queryKey: ["products"], queryFn: fetchProducts });
+  const { data: products, isLoading } = useQuery({ queryKey: ["products", "physical"], queryFn: async () => productsOfType(await fetchProducts(), false) });
 
   const category = categories.find((c) => c.slug === slug);
   const list = (products ?? []).filter((p) => p.category_id === category?.id);

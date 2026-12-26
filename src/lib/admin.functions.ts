@@ -37,11 +37,12 @@ export const uploadProductImage = createServerFn({ method: "POST" })
 export const saveProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({
+    is_digital: z.boolean().default(false),
     id: z.string().uuid().optional(), name: z.string().trim().min(1).max(150),
     description: z.string().max(3000), price: z.number().finite().positive(),
     payment_link: z.union([z.literal(""), z.string().url().refine((url) => /^https?:\/\//.test(url))]),
     images: z.array(z.string().min(1).max(2048)).min(1).max(30), category_id: z.string().uuid().nullable(),
-  }).parse(data))
+  }).refine((row) => !row.is_digital || !!row.payment_link, { message: "Informe o link de pagamento do infoproduto", path: ["payment_link"] }).parse(data))
   .handler(async ({ data, context }) => {
     const { requireAdmin } = await import("./admin-access.server");
     await requireAdmin(context.supabase, context.userId);
