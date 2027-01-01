@@ -30,11 +30,15 @@ export function ProductCard({ product }: { product: Product }) {
           <ImageOff className="size-8 text-muted-foreground" />
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
+      <div className="flex flex-1 flex-col gap-1.5 p-3 wrap-anywhere">
         <h3 className="line-clamp-2 text-sm leading-snug">{product.name}</h3>
         <p className="font-display text-lg font-semibold text-price">{formatPrice(product.price)}</p>
         <p className="text-xs font-medium text-brand">{isDigitalProduct(product) ? "Infoproduto · pagamento direto" : "+ frete fixo R$ 17,90"}</p>
-        <ProductBuyButton product={product} className="mt-2 w-full gap-2" onPhysicalBuy={() => setOpen(true)} />
+        <ProductBuyButton
+          product={product}
+          className="mt-2 h-auto min-h-9 w-full whitespace-normal px-2 text-center"
+          onPhysicalBuy={() => setOpen(true)}
+        />
       </div>
       <CheckoutDialog product={product} open={open} onOpenChange={setOpen} />
     </div>
