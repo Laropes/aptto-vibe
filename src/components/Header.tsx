@@ -107,19 +107,11 @@ export function Header() {
         </div>
       </div>
 
-      <nav aria-label="Tipos de produtos" className="flex gap-2 border-t border-border bg-card px-3 py-2 text-sm text-foreground lg:hidden">
-        <Link to="/busca" search={{ q: "" }} className="rounded-full px-3 py-1.5 hover:bg-muted">Produtos físicos</Link>
-        <Link to="/infoprodutos" className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted">Infoprodutos</Link>
-      </nav>
       <nav className="hidden border-t border-border bg-card text-foreground lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-5 py-1.5 text-sm">
           <Link to="/" className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted">
             Início
           </Link>
-          <Link to="/busca" search={{ q: "" }} className="rounded-full px-3 py-1.5 hover:bg-muted">
-            Produtos físicos
-          </Link>
-          <Link to="/infoprodutos" className="rounded-full px-3 py-1.5 font-semibold hover:bg-muted">Infoprodutos</Link>
           {categories.map((c) => (
             <Link
               key={c.id}

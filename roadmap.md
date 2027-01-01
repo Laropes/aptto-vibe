@@ -1,10 +1,12 @@
 # Roadmap
 
-- [ ] Criar abas separadas de infoprodutos na loja e no painel.
-- [ ] Comprar infoprodutos diretamente pelo link, sem frete, endereço ou CPF; testar separação e compra.
+- [x] Criar abas separadas de infoprodutos na loja e no painel.
+- [x] Comprar infoprodutos diretamente pelo link, sem frete, endereço ou CPF; separação e compra testadas.
+- [x] Posicionar WhatsApp à esquerda a 20px da base e mover a escolha azul/branca para acima das ofertas; verificado em 390px, 506px e 1280px.
+- [x] Conferir compilação da Netlify com os ajustes atuais; saída e cinco fotos verificadas, 14 testes aprovados.
+- [ ] Publicar alterações na Netlify — depende de novo deploy no projeto conectado do proprietário.
 
 - [x] Tornar todas as fotos do produto navegáveis na página de detalhes, com setas, contador e miniaturas maiores; testado com três fotos simuladas.
-- [x] Subir o botão do WhatsApp 96px para não ficar encoberto pelo selo da Netlify; posição verificada no celular.
 - [x] Remover o Gmail preenchido automaticamente da entrada administrativa; formulário testado vazio no celular.
 - [x] Corrigir fotos de produtos recém-criados e configuração administrativa da Netlify; função e foto novas testadas sem variáveis exclusivas da Lovable.
 - [x] Simplificar a entrada no painel, reenviar confirmação e orientar uso de senha exclusiva da Appto.

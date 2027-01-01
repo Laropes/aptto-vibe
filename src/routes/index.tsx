@@ -5,6 +5,7 @@ import { CreditCard, ShieldCheck, Star, Truck } from "lucide-react";
 
 import { Banner } from "@/components/Banner";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductTypeNav } from "@/components/ProductTypeNav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCategories, fetchProducts } from "@/lib/shop";
 
@@ -66,6 +67,7 @@ function Home() {
       </section>
 
       <section className="mt-8">
+        <ProductTypeNav />
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">Ofertas da Appto</h2>
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

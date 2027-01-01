@@ -39,6 +39,8 @@
   --color-header-foreground: var(--header-foreground);
   --color-surface: var(--surface);
   --color-price: var(--price);
+  --color-catalog-blue: oklch(0.42 0.13 250);
+  --color-catalog-foreground: oklch(1 0 0);
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
 }

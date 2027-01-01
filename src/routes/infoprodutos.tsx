@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductTypeNav } from "@/components/ProductTypeNav";
 import { fetchProducts } from "@/lib/shop";
 import { productsOfType } from "@/lib/product-purchase";
 
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/infoprodutos")({
 function Infoproducts() {
   const { data: products } = useSuspenseQuery(options);
   return <div className="mx-auto max-w-7xl px-3 py-6 sm:px-5">
+    <ProductTypeNav digital />
     <h1 className="font-display text-2xl font-bold sm:text-3xl">Infoprodutos</h1>
     <p className="mt-2 text-sm text-muted-foreground">Conteúdos e produtos digitais. Escolha o seu e siga direto para o pagamento.</p>
     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
