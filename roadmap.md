@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Modernizar a página inicial conforme as referências e usar o banner 3D enviado, preservando dados e funcionalidades.
+- [ ] Verificar busca, menu, categorias, ofertas, compra, galeria, tema, endereço, acesso administrativo e WhatsApp no celular e computador.
+
 - [x] Criar abas separadas de infoprodutos na loja e no painel.
 - [x] Comprar infoprodutos diretamente pelo link, sem frete, endereço ou CPF; separação e compra testadas.
 - [x] Posicionar WhatsApp à esquerda a 20px da base e mover a escolha azul/branca para acima das ofertas; verificado em 390px, 506px e 1280px.

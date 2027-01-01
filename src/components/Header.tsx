@@ -20,11 +20,11 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-header text-header-foreground shadow-float">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-3 sm:gap-5 sm:px-5 sm:py-4">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-surface text-foreground shadow-card">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-3 px-4 py-3 sm:gap-x-4 sm:px-6 sm:py-4 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
         <Sheet>
           <SheetTrigger
-            className="rounded-md p-2 transition-colors hover:bg-white/10 lg:hidden"
+            className="col-start-3 row-start-1 rounded-full p-2 transition-colors hover:bg-muted lg:hidden"
             aria-label="Abrir menu"
           >
             <Menu className="size-5" />
@@ -58,48 +58,49 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link to="/" className="flex shrink-0 items-center gap-2">
+        <Link to="/" className="col-start-1 row-start-1 flex w-fit shrink-0 items-center gap-2">
           <img src={logo.url} alt="Appto — sua loja online" className="h-10 w-auto sm:h-12" />
-          <span className="hidden font-display text-xl font-bold tracking-tight sm:block">Appto</span>
+          <span className="font-display text-2xl font-semibold tracking-tight text-price sm:text-3xl">Appto</span>
         </Link>
 
-        <form onSubmit={submit} className="flex flex-1 items-center">
-          <div className="flex w-full items-center rounded-lg bg-surface pl-4 pr-1 shadow-card">
+        <form onSubmit={submit} className="col-span-3 row-start-2 flex min-w-0 items-center lg:col-span-1 lg:col-start-2 lg:row-start-1">
+          <div className="flex w-full items-center rounded-full border border-border/40 bg-muted pl-5 pr-2">
             <input
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="O que você está buscando?"
-              className="w-full bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              aria-label="Pesquisar produtos"
+              className="min-w-0 w-full bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground sm:text-base"
             />
             <button
               type="submit"
               aria-label="Buscar"
-              className="rounded-md bg-brand p-2 text-brand-foreground transition-opacity hover:opacity-90"
+              className="shrink-0 rounded-full p-2 text-price transition-colors hover:bg-brand/15"
             >
               <Search className="size-4" />
             </button>
           </div>
         </form>
 
-        <div className="flex items-center gap-1">
+        <div className="col-start-2 row-start-1 flex items-center gap-1 lg:col-start-3">
           <Link
             to="/endereco"
             aria-label="Meu endereço"
-            className="hidden rounded-full p-2.5 transition-colors hover:bg-white/10 sm:block"
+            className="hidden rounded-full p-2.5 transition-colors hover:bg-muted sm:block"
           >
             <MapPin className="size-5" />
           </Link>
           <button
             onClick={toggle}
             aria-label="Mudar cor do site"
-            className="rounded-full p-2.5 transition-colors hover:bg-white/10"
+            className="rounded-full p-2.5 transition-colors hover:bg-muted"
           >
             {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
           <Link
             to="/admin"
             aria-label="Painel de admin"
-            className="flex items-center gap-1.5 rounded-full p-2.5 text-xs font-medium transition-colors hover:bg-white/10"
+            className="flex items-center gap-1.5 rounded-full p-2.5 text-xs font-medium transition-colors hover:bg-muted"
           >
             <Settings className="size-5" />
             <span className="hidden sm:inline">Admin</span>

@@ -1,7 +1,7 @@
 import { productsOfType } from "@/lib/product-purchase";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, ShieldCheck, Star, Truck } from "lucide-react";
+import { ArrowRight, CreditCard, Gamepad2, HeartPulse, House, Laptop, LayoutGrid, ShieldCheck, Shirt, Star, Truck } from "lucide-react";
 
 import { Banner } from "@/components/Banner";
 import { ProductCard } from "@/components/ProductCard";
@@ -42,33 +42,41 @@ function Home() {
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-5 sm:py-6">
+    <div className="home-storefront mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <Banner />
 
-      <section className="mt-8">
-        <h2 className="mb-4 font-display text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+      <section id="categorias" aria-labelledby="categories-title" className="mt-6 scroll-mt-40 sm:mt-8">
+        <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 id="categories-title" className="home-section-title font-display text-xl font-semibold uppercase tracking-tight sm:text-3xl">
           Categorias
         </h2>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {categories.map((c) => (
+        <Link to="/busca" search={{ q: "" }} className="home-all-link">Ver todas <ArrowRight className="size-4" aria-hidden="true" /></Link>
+        </div>
+        <div className="home-categories flex gap-3 overflow-x-auto pb-3 sm:gap-4">
+          {categories.map((c) => {
+            const Icon = /eletr/i.test(c.name) ? Laptop : /esporte|lazer/i.test(c.name) ? Gamepad2 : /moda/i.test(c.name) ? Shirt : /casa|cozinha/i.test(c.name) ? House : /beleza|saúde/i.test(c.name) ? HeartPulse : LayoutGrid;
+            return (
             <Link
               key={c.id}
               to="/categoria/$slug"
               params={{ slug: c.slug }}
-              className="card-surface flex min-w-32 flex-col items-center gap-2.5 rounded-xl px-4 py-5 text-center transition-transform hover:-translate-y-1 sm:min-w-36"
+              className="home-category-card flex shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-border/40 bg-card px-2 py-4 text-center shadow-card transition-transform hover:-translate-y-1 sm:px-4 sm:py-5"
             >
-              <span className="flex size-16 items-center justify-center rounded-full bg-brand/15 font-display text-xl font-bold text-brand">
-                {c.name.slice(0, 2).toUpperCase()}
+              <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-price sm:size-18">
+                <Icon className="size-7 sm:size-9" strokeWidth={1.8} aria-hidden="true" />
               </span>
-              <span className="text-sm font-medium">{c.name}</span>
+              <span className="text-xs font-semibold leading-tight sm:text-base">{c.name}</span>
             </Link>
-          ))}
+          ); })}
         </div>
       </section>
 
-      <section className="mt-8">
+      <section id="ofertas" aria-labelledby="offers-title" className="mt-5 scroll-mt-40 sm:mt-7">
         <ProductTypeNav />
-        <h2 className="mb-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">Ofertas da Appto</h2>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 id="offers-title" className="home-section-title font-display text-xl font-semibold tracking-tight sm:text-3xl">Ofertas da Appto</h2>
+          <Link to="/busca" search={{ q: "" }} className="home-all-link">Ver todas <ArrowRight className="size-4" aria-hidden="true" /></Link>
+        </div>
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {Array.from({ length: 10 }).map((_, i) => (

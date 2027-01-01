@@ -142,3 +142,64 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
+
+@utility home-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  &::before {
+    content: "";
+    width: 0.3rem;
+    height: 1.25em;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--color-catalog-blue);
+  }
+}
+
+@utility home-all-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--color-price);
+  border-radius: 999px;
+  color: var(--color-price);
+  font-size: 0.75rem;
+  font-weight: 600;
+  &:hover { background-color: var(--color-secondary); }
+}
+
+@layer components {
+  .welcome-banner {
+    background-image: linear-gradient(115deg, var(--color-catalog-blue), var(--color-primary));
+  }
+  .home-category-card {
+    width: calc((100% - 1.5rem) / 3);
+    min-height: 8.25rem;
+  }
+  .home-storefront .group.card-surface {
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 3px 6px color-mix(in oklab, var(--foreground) 4%, transparent), 0 10px 22px -12px color-mix(in oklab, var(--foreground) 20%, transparent);
+  }
+  .home-storefront .group.card-surface > div {
+    padding: 0.9rem;
+  }
+  .home-storefront .group.card-surface h3 {
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+  .home-storefront .group.card-surface p.font-display {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+  @media (min-width: 640px) {
+    .home-category-card { width: 10rem; min-height: 10rem; }
+    .home-all-link { font-size: 0.875rem; padding: 0.45rem 0.85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-storefront * { transition: none; }
+  }
+}
