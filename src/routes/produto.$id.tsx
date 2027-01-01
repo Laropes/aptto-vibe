@@ -65,7 +65,7 @@ function ProductPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-5 sm:py-6">
-      <div className="card-surface grid gap-6 p-4 sm:p-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="card-surface grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div>
           <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-muted">
             {cover ? (
@@ -106,7 +106,7 @@ function ProductPage() {
                   aria-label={`Ver foto ${i + 1} de ${product.name}`}
                   aria-pressed={i === currentImage}
                   onClick={() => setActive(i)}
-                  className={`size-20 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition-colors sm:size-24 ${
+                  className={`size-16 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition-colors sm:size-24 ${
                     i === currentImage ? "border-brand" : "border-transparent hover:border-muted-foreground"
                   }`}
                 >
@@ -117,7 +117,7 @@ function ProductPage() {
           )}
         </div>
 
-        <div className="flex flex-col">
+        <div className="flex flex-col wrap-anywhere">
           <h1 className="font-display text-2xl font-bold leading-snug sm:text-3xl">{product.name}</h1>
           <p className="mt-4 font-display text-4xl font-bold text-price">{formatPrice(product.price)}</p>
           <p className="mt-1 text-sm text-success">Em até 12x no cartão ou à vista no Pix</p>
